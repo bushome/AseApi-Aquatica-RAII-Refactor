@@ -5,6 +5,10 @@
 #include <string>
 #include <locale>
 #include <Logger/Logger.h>
+#pragma push_macro("check")
+#undef check
+#include <fmt/xchar.h>
+#pragma pop_macro("check")
 
 #include "TArray.h"
 #include "../Windows/MicrosoftPlatformString.h"
@@ -1637,7 +1641,7 @@ public:
 
 		try
 		{
-			auto formatted_msg = fmt::format(format, std::forward<Args>(args)...);
+			auto formatted_msg = fmt::format(fmt::runtime(format), std::forward<Args>(args)...);
 
 			return FString(formatted_msg.c_str());
 		}
