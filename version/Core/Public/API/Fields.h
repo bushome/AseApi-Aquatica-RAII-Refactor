@@ -50,6 +50,38 @@ private:
 	std::atomic<LPVOID> address_;
 };
 
+class NativeDataAddress
+{
+public:
+	constexpr explicit NativeDataAddress(const char* name) noexcept
+		: name_(name), address_(nullptr)
+	{
+	}
+
+	LPVOID Get()
+	{
+		LPVOID address = address_.load(std::memory_order_relaxed);
+		return address != nullptr ? address : Resolve();
+	}
+
+private:
+	__declspec(noinline) LPVOID Resolve()
+	{
+		LPVOID address = GetDataAddress(name_);
+		if (address != nullptr)
+		{
+			address_.store(address, std::memory_order_relaxed);
+			return address;
+		}
+
+		// Keep the legacy missing-symbol storage without treating it as a resolved global.
+		return reinterpret_cast<LPVOID>(GetAddress(static_cast<const void*>(nullptr), name_));
+	}
+
+	const char* name_;
+	std::atomic<LPVOID> address_;
+};
+
 class NativeFieldOffset
 {
 public:
@@ -60,11 +92,17 @@ public:
 
 	DWORD64 Address(const void* base)
 	{
-		const intptr_t offset = offset_.load(std::memory_order_relaxed);
-		if (offset == INTPTR_MIN)
-			return Resolve(base);
+		intptr_t offset;
+		if (!TryGet(offset))
+			return GetAddress(base, name_);
 
 		return reinterpret_cast<DWORD64>(base) + static_cast<DWORD64>(offset);
+	}
+
+	bool TryGet(intptr_t& offset)
+	{
+		offset = offset_.load(std::memory_order_relaxed);
+		return offset != INTPTR_MIN || Resolve(offset);
 	}
 
 	const char* Name() const
@@ -73,14 +111,13 @@ public:
 	}
 
 private:
-	__declspec(noinline) DWORD64 Resolve(const void* base)
+	__declspec(noinline) bool Resolve(intptr_t& offset)
 	{
-		intptr_t offset = 0;
 		if (!FindNativeOffset(name_, &offset))
-			return GetAddress(base, name_);
+			return false;
 
 		offset_.store(offset, std::memory_order_relaxed);
-		return reinterpret_cast<DWORD64>(base) + static_cast<DWORD64>(offset);
+		return true;
 	}
 
 	const char* name_;
@@ -298,6 +335,12 @@ RT GetNativeDataPointerField(const std::string& field_name)
 	return GetNativeDataPointerField<RT>(field_name.c_str());
 }
 
+template <typename RT>
+RT GetNativeDataPointerField(NativeDataAddress& field)
+{
+	return reinterpret_cast<RT>(field.Get());
+}
+
 template <typename RT, typename T>
 RT ReadNativeBitField(const BitField& bf)
 {
@@ -392,6 +435,11 @@ public:
 
 	DataValue(const std::string& field_name)
 		: value_(GetNativeDataPointerField<T*>(field_name))
+	{
+	}
+
+	DataValue(NativeDataAddress& field)
+		: value_(GetNativeDataPointerField<T*>(field))
 	{
 	}
 

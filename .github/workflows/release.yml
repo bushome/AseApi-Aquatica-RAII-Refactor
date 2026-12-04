@@ -105,7 +105,7 @@ jobs:
         with:
           name: AseApi ${{ steps.label.outputs.label }}
           body: |
-            Fork build of AseApi 3.56 for the current **Aquatica** build of the ARK: Survival Evolved dedicated server. See the [README](https://github.com/bushome/AseApi#about-this-fork) for what changed.
+            Fork build of AseApi 3.56 for the current **Aquatica** build of the ARK: Survival Evolved dedicated server. See the [README](https://github.com/bushome/AseApi-Aquatica#about-this-fork) for what changed.
 
             ### Install
             1. Stop the server.

@@ -843,15 +843,25 @@ struct Globals
 		return _class != nullptr && (_class->ClassCastFlagsField() & flags_value) == flags_value;
 	}
 
-	static DataValue<UEngine*> GEngine() { return { "Global.GEngine" }; }
+	static DataValue<UEngine*> GEngine()
+	{
+		static NativeDataAddress address{ "Global.GEngine" };
+		return { address };
+	}
 
-	static DataValue<FUObjectArray> GUObjectArray() { return { "Global.GUObjectArray" }; }
+	static DataValue<FUObjectArray> GUObjectArray()
+	{
+		static NativeDataAddress address{ "Global.GUObjectArray" };
+		return { address };
+	}
 
 	static FORCEINLINE UClass* FindClass(const std::string& name)
 	{
+		static NativeFieldOffset class_field{ "UObjectBase.Class" };
+		static NativeFieldOffset cast_flags_field{ "UClass.ClassCastFlags" };
 		intptr_t class_offset = 0;
 		intptr_t cast_flags_offset = 0;
-		if (!FindNativeOffset("UObjectBase.Class", &class_offset) || !FindNativeOffset("UClass.ClassCastFlags", &cast_flags_offset))
+		if (!class_field.TryGet(class_offset) || !cast_flags_field.TryGet(cast_flags_offset))
 			return nullptr;
 
 		auto& objects = Globals::GUObjectArray()().ObjObjects;

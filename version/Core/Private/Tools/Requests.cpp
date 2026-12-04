@@ -32,6 +32,7 @@
 #include <Poco/String.h>
 #include <Poco/Net/SSLManager.h>
 #include <Poco/Net/InvalidCertificateHandler.h>
+#include <Poco/Net/PrivateKeyPassphraseHandler.h>
 #include <Poco/Net/RejectCertificateHandler.h>
 
 #include <openssl/ssl.h>

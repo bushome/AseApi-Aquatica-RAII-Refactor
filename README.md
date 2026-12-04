@@ -2,7 +2,7 @@
 
 ## About this fork
 
-This is a maintained fork of [ArkServerApi/AseApi](https://github.com/ArkServerApi/AseApi), the server API for **ARK: Survival Evolved**, kept working on the **current Aquatica build** of the ASE dedicated server. Its headers were checked against the Aquatica server's PDB. Releases are on this fork's [Releases](https://github.com/bushome/AseApi/releases) page and are labelled `3.56-bb.<n>`. The API version stays 3.56, so plugins' `MinApiVersion` checks work as before, and the startup log shows the fork build on the line after `ARK: Server Api V3.56`.
+This is a maintained fork of [ArkServerApi/AseApi](https://github.com/ArkServerApi/AseApi), the server API for **ARK: Survival Evolved**, kept working on the **current Aquatica build** of the ASE dedicated server. Its headers were checked against the Aquatica server's PDB. Releases are on this fork's [Releases](https://github.com/bushome/AseApi-Aquatica/releases) page and are labelled `3.56-bb.<n>`. The API version stays 3.56, so plugins' `MinApiVersion` checks work as before, and the startup log shows the fork build on the line after `ARK: Server Api V3.56`.
 
 Older (pre-Aquatica) server builds: the API looks up functions by name in the running server's PDB, so a function missing from an older build is logged and its hook is not installed; features that rely on it will not work there. Aquatica is the only build this fork is tested on.
 
@@ -10,7 +10,7 @@ Older (pre-Aquatica) server builds: the API looks up functions by name in the ru
 
 - Declarations, symbol lookups, plugin lifetime and runtime fixes from upstream [PR #5](https://github.com/ArkServerApi/AseApi/pull/5) (by DGStudiosProduction), in use on our ASE cluster.
 - Header fixes on top of #5 from a check against the Aquatica server PDB.
-- OpenSSL 4.1.0 (the 3.6 line went out of support on 1 Nov 2026), POCO 1.15.4 and Detours from vcpkg in manifest mode, as AsaApi does, instead of bundled prebuilt libraries.
+- OpenSSL 4.1.1 (the 3.6 line went out of support on 1 Nov 2026), POCO 1.15.4 and Detours from vcpkg in manifest mode, as AsaApi does, instead of bundled prebuilt libraries.
 - nlohmann/json 3.12.0.
 - Console log lines are written on a background thread instead of the thread that logs (offered upstream in [#8](https://github.com/ArkServerApi/AseApi/pull/8)). Measured per plugin log line: average 60-163 µs down to 9-25 µs (1.9-4.6 µs with `FlushLogsImmediately: false`). No plugin rebuild needed. `"AsyncConsoleLog": false` under `settings` restores the old behaviour.
 
@@ -34,4 +34,4 @@ Releases unzip into `ShooterGame\Binaries\Win64`, like the upstream API zip: `ve
 
 ### Building
 
-Visual Studio 2026 (v145 toolset), configuration `Ark|x64`, with vcpkg in manifest mode. OpenSSL 4.1.0 comes from the overlay port in `version/vcpkg_overlay_ports/openssl`.
+Visual Studio 2026 (v145 toolset), configuration `Ark|x64`, with vcpkg in manifest mode. OpenSSL 4.1.1 comes from the overlay port in `version/vcpkg_overlay_ports/openssl`.
