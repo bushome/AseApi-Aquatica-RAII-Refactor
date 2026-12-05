@@ -5,6 +5,7 @@
 #include <Tools.h>
 
 #include "API/UE/Math/ColorList.h"
+#include "API/BuildIdentity.h"
 #include "../CrashDiagnostics.h"
 #include "../Helpers.h"
 #include "../Offsets.h"
@@ -49,8 +50,13 @@ namespace API
 
 			// the directory is in the ansi code page, not utf-8
 			const std::wstring dir = std::filesystem::path(current_dir).wstring();
+			const auto executable = ReadExecutablePdbIdentity(GetModuleHandleW(nullptr));
+			constexpr GUID sdk_guid{ 0x1ea687d3, 0xde66, 0x46b6, { 0x95, 0x39, 0x7c, 0x3a, 0x51, 0xeb, 0x5a, 0x46 } };
+			if (!IsEqualGUID(executable.guid, sdk_guid) || executable.age != 1)
+				Log::GetLog()->warn("The running executable differs from verified Aquatica SDK build {}",
+				                    ASEAPI_AQUATICA_STEAM_BUILD_ID);
 			pdb_reader.Read(dir + L"/ShooterGameServer.pdb", &offsets_dump, &bitfields_dump,
-			                GetSettingBool(ReadSettings(), "UsePdbCache", false));
+			                GetSettingBool(ReadSettings(), "UsePdbCache", false), &executable);
 		}
 		catch (const std::exception& error)
 		{
@@ -61,7 +67,8 @@ namespace API
 		Offsets::Get().Init(std::move(offsets_dump), std::move(bitfields_dump));
 
 		CrashDiagnostics::Initialize();
-		ArkApi::InitHooks();
+		if (!ArkApi::InitHooks())
+			return false;
 
 		Log::GetLog()->info("API was successfully loaded");
 		Log::GetLog()->info("-----------------------------------------------\n");

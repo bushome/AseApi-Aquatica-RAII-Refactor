@@ -1193,6 +1193,7 @@ struct UPrimalStructureSettings : UObject
 	float& DecayDestructionPeriodMultiplierField() { static NativeFieldOffset f{ "UPrimalStructureSettings.DecayDestructionPeriodMultiplier" }; return *GetNativePointerField<float*>(this, f); }
 };
 
+// Engine-owned view. The Aquatica 21241282 PDB reports a 3,000-byte native object.
 struct APrimalStructureExplosive : APrimalStructure
 {
 	static UClass* GetPrivateStaticClass() { static NativeStaticClass f{ "APrimalStructureExplosive.GetPrivateStaticClass" }; return NativeCall<UClass*, const wchar_t*>(nullptr, f, nullptr); }
@@ -1259,6 +1260,7 @@ struct APrimalStructureItemContainer_SupplyCrate : APrimalStructureItemContainer
 	[[deprecated("not in this game build")]] float& ItemSetExtraItemQuantityByQualityPowerField() { ReportDeprecatedApiUse("APrimalStructureItemContainer_SupplyCrate.ItemSetExtraItemQuantityByQualityPower"); static NativeFieldOffset f{ "APrimalStructureItemContainer_SupplyCrate.ItemSetExtraItemQuantityByQualityPower" }; return *GetNativePointerField<float*>(this, f); }
 };
 
+// Engine-owned view. The Aquatica 21241282 PDB reports a 3,960-byte native object.
 struct APrimalStructureItemContainer_HordeCrate : APrimalStructureItemContainer_SupplyCrate
 {
 	static UClass* StaticClass() { static NativeStaticClass f{ "APrimalStructureItemContainer_HordeCrate.StaticClass" }; return NativeCall<UClass*>(nullptr, f); }
