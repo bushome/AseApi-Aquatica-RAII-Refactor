@@ -1595,6 +1595,7 @@ struct UGameInstance : UObject //, FExec
 	FString PIEMapName;*/
 };
 
+// Engine-owned view. The Aquatica 21241282 PDB reports a 1,168-byte native object.
 struct ACustomActorList : AInfo
 {
 	static UClass* StaticClass() { static NativeStaticClass f{ "ACustomActorList.StaticClass" }; return NativeCall<UClass*>(nullptr, f); }

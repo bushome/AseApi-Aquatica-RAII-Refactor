@@ -554,7 +554,7 @@ enum class EClassFlags
 	CLASS_ShouldNeverBeLoaded = 0x10400080,
 	CLASS_ScriptInherit = 0x42a33e2e,
 	CLASS_SaveInCompiledInClasses = 0x57bb7eef,
-	CLASS_AllFlags = 0xff,
+	CLASS_AllFlags = -1, // Aquatica PDB stores the full 32-bit mask.
 };
 
 namespace ELogVerbosity
@@ -3496,7 +3496,8 @@ namespace EPrimalEquipmentType
 		Shield = 0x8,
 		Weapon = 0x9,
 		Snapshot = 0xa,
-		MAX = 0xb,
+		Augment = 0xb,
+		MAX = 0xc,
 	};
 }
 
@@ -8779,10 +8780,11 @@ namespace EServerOctreeGroup
 		PLAYERS_CONNECTED_AND_TAMED_DINOS = 0xe,
 		DINOFOODCONTAINER = 0xf,
 		GRENADES = 0x10,
-		TREESAPTAPS = 0x11,
-		LARGEUNSTASISRANGE = 0x12,
-		TRAPS = 0x13,
-		MAX = 0x14,
+		DINOIMPRINTCONTAINER = 0x11,
+		TREESAPTAPS = 0x12,
+		LARGEUNSTASISRANGE = 0x13,
+		TRAPS = 0x14,
+		MAX = 0x15,
 	};
 }
 
@@ -9049,14 +9051,17 @@ namespace EListSessionDLCType
 		SearchingArkPrime = 0x1,
 		SearchingCenter = 0x2,
 		SearchingRagnarok = 0x3,
-		SearchingCrystalIsles = 0x4,
-		SearchingValguero = 0x5,
-		SearchingScorchedEarth = 0x6,
-		SearchingAberration = 0x7,
-		SearchingExtinction = 0x8,
-		SearchingGenesis = 0x9,
-		SearchingGen2 = 0xa,
-		SearchingPGARK = 0xb,
+		SearchingLostIsland = 0x4,
+		SearchingFjordur = 0x5,
+		SearchingCrystalIsles = 0x6,
+		SearchingValguero = 0x7,
+		SearchingScorchedEarth = 0x8,
+		SearchingAberration = 0x9,
+		SearchingExtinction = 0xa,
+		SearchingGenesis = 0xb,
+		SearchingGen2 = 0xc,
+		SearchingPGARK = 0xd,
+		SearchingAquatica = 0xe,
 	};
 }
 

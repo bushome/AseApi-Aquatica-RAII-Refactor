@@ -65,7 +65,11 @@ jobs:
       - uses: microsoft/setup-msbuild@v3
 
       - name: Build the API
-        run: msbuild ARK-Server-API/version.sln /m /p:Configuration=Ark /p:Platform=x64
+        run: msbuild ARK-Server-API/version.sln /m /p:Configuration=Ark /p:Platform=x64 /p:AseApiExpectedSteamBuildId=21241282
+
+      - name: Verify API exports
+        run: |
+          & ARK-Server-API/packaging/Verify-AseApiExports.ps1 -Dll ARK-Server-API/x64/Ark/version.dll -ImportLibrary ARK-Server-API/x64/Ark/ArkApi.lib
 
       - name: Build Permissions
         run: msbuild plugins/Permissions/Permissions.sln /m /p:Configuration=Ark /p:Platform=x64

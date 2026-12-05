@@ -501,13 +501,15 @@ struct UVictoryCore
 	static UClass* BPLoadClass(const FString& PathName) { static NativeFunction f{ "UVictoryCore.BPLoadClass" }; return NativeCall<UClass*, const FString&>(nullptr, f, PathName); } /* Manual Definition */
 	static UObject* BPLoadObject(FString* PathName) { static NativeFunction f{ "UVictoryCore.BPLoadObject" }; return NativeCall<UObject*, FString*>(nullptr, f, PathName); }
 	static bool VTraceAgainstActorExpensive(UWorld* theWorld, FVector* Start, FVector* End, FHitResult* HitOut, AActor* ActorToTraceAgainst, ECollisionChannel Channel, int CollisionGroups, float SphereRadius, bool bReturnPhysMaterial, bool bTraceComplex, FVector* BoxExtent, FName TraceTag, bool bSort) { static NativeFunction f{ "UVictoryCore.VTraceAgainstActorExpensive" }; return NativeCall<bool, UWorld*, FVector*, FVector*, FHitResult*, AActor*, ECollisionChannel, int, float, bool, bool, FVector*, FName, bool>(nullptr, f, theWorld, Start, End, HitOut, ActorToTraceAgainst, Channel, CollisionGroups, SphereRadius, bReturnPhysMaterial, bTraceComplex, BoxExtent, TraceTag, bSort); }
+	// Aquatica 21241282 PDB: UVictoryCore::GetClassString(UClass*); Win64 passes the FString result by hidden pointer.
 	static FString* GetClassString(FString* result, UClass* ForClass) { static NativeFunction f{ "UVictoryCore.GetClassString" }; return NativeCall<FString*, FString*, UClass*>(nullptr, f, result, ForClass); }
 	template <typename T, std::enable_if_t<std::is_base_of_v<UObject, T> && !std::is_base_of_v<UClass, T>, int> = 0>
 	[[deprecated("use GetClassString(result, UClass*)")]] static FString* GetClassString(FString* result, T* ForObject)
 	{
 		ReportDeprecatedApiUse("UVictoryCore.GetClassString(result, UObject*)");
-		if (ForObject != nullptr && ForObject->IsA(UClass::StaticClass()))
-			return GetClassString(result, reinterpret_cast<UClass*>(ForObject));
+		const auto object = static_cast<UObject*>(ForObject);
+		if (object != nullptr && object->IsA(UClass::StaticClass()))
+			return GetClassString(result, static_cast<UClass*>(object));
 		new (result) FString();
 		return result;
 	}

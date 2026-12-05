@@ -1,5 +1,7 @@
 #pragma once
 
+#include "BuildIdentity.h"
+
 #include <windows.h>
 #include <string>
 
